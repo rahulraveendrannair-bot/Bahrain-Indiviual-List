@@ -1,0 +1,307 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:monospace;background:#0d0f12;color:#e0e2e8}
+.app{padding:18px}
+h1{font-family:sans-serif;font-size:17px;font-weight:800;color:#e0e2e8;margin-bottom:3px}
+h1 em{color:#00e5a0;font-style:normal}
+.sub{font-size:10px;color:#5a6280;margin-bottom:16px;line-height:1.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dz{background:#161920;border:1.5px dashed #2a3040;border-radius:8px;padding:14px 10px;text-align:center;cursor:pointer;position:relative;transition:all .2s}
+.dz:hover,.dz.over{border-color:#00e5a0;background:rgba(0,229,160,.05)}
+.dz.ok{border-color:#00e5a0;border-style:solid;background:rgba(0,229,160,.04)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.dlbl{font-family:sans-serif;font-size:11px;font-weight:700;color:#c0c4d0;margin-bottom:2px}
+.dsub{font-size:10px;color:#3a4055}
+.dfn{font-size:10px;color:#00e5a0;margin-top:5px;display:none;word-break:break-all}
+.dz.ok .dfn{display:block}
+.dz.ok .dsub{display:none}
+.tick{position:absolute;top:6px;right:8px;color:#00e5a0;font-size:11px;display:none;font-weight:bold}
+.dz.ok .tick{display:block}
+#runBtn{background:#00e5a0;color:#0a0c0f;border:none;border-radius:8px;padding:10px 24px;font-family:sans-serif;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+#runBtn:disabled{opacity:.3;cursor:not-allowed}
+#runBtn:hover:not(:disabled){opacity:.85}
+.sp{width:12px;height:12px;border:2px solid rgba(10,12,15,.25);border-top-color:#0a0c0f;border-radius:50%;animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.term{background:#161920;border:1px solid #1e2530;border-radius:8px;padding:12px 14px;max-height:160px;overflow-y:auto;margin-bottom:10px;font-size:11px;line-height:1.8;display:none}
+.ll{display:flex;gap:7px}
+.lt{color:#3a4255;flex-shrink:0}
+.ci{color:#6a7290}.cs{color:#00e5a0}.ce{color:#ff4d6a}.cw{color:#ffaa00}.cx{color:#0084ff;font-weight:bold}
+.ban{border-radius:8px;padding:11px 14px;display:none;align-items:center;gap:10px;margin-bottom:10px}
+.bok{background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.2)}
+.ber{background:rgba(255,77,106,.07);border:1px solid rgba(255,77,106,.2)}
+.bt{font-family:sans-serif;font-size:12px;font-weight:700}
+.bd{font-size:10px;color:#6a7290;margin-top:2px}
+.pcard{background:#161920;border:1px solid #1e2530;border-radius:8px;overflow:hidden;margin-bottom:10px;display:none}
+.ph{padding:9px 14px;background:#1a1e28;border-bottom:1px solid #1e2530;display:flex;align-items:center;justify-content:space-between;font-family:sans-serif;font-size:11px;font-weight:700;gap:8px}
+.bg{background:rgba(0,229,160,.1);color:#00e5a0;border:1px solid rgba(0,229,160,.2);border-radius:3px;padding:1px 6px;font-size:10px;font-weight:700}
+.bb{background:rgba(0,132,255,.1);color:#0084ff;border:1px solid rgba(0,132,255,.2);border-radius:3px;padding:1px 6px;font-size:10px;font-weight:700}
+.pb{padding:12px 14px;max-height:240px;overflow-y:auto}
+.ir{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #1e2530}
+.ir:last-child{padding-bottom:0;margin-bottom:0;border-bottom:none}
+.in{font-family:sans-serif;font-size:12px;font-weight:700;color:#e0e2e8;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.ix{background:#1a1e28;border:1px solid #2a3040;border-radius:3px;padding:1px 5px;font-size:9px;color:#3a4255}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+.fk{font-size:9px;color:#3a4255;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1px}
+.fv{font-size:10px;color:#b0b4c0;line-height:1.4}
+.far{direction:rtl;color:#00e5a0;font-size:11px}
+.fl{font-size:9px;color:#6a7290}
+.fc{grid-column:1/-1}
+#dlrow{display:none;gap:10px;align-items:center;margin-top:2px;flex-wrap:wrap}
+.db{background:#0084ff;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-family:sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.db:hover{opacity:.88}
+.rb{background:transparent;color:#6a7290;border:1.5px solid #2a3040;border-radius:8px;padding:9px 14px;font-family:sans-serif;font-size:11px;font-weight:600;cursor:pointer}
+.rb:hover{border-color:#6a7290;color:#c0c4d0}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<div class="app">
+  <h1>BH Sanctions <em>List Updater</em></h1>
+  <p class="sub">Upload Gazette PDF + BH-TL-INDIVIDUALS.xlsx → AI extracts individuals → Download updated XLSX</p>
+
+  <div class="row2">
+    <div class="dz" id="pz">
+      <input type="file" id="pi" accept=".pdf">
+      <span class="tick">✓</span>
+      <div class="dlbl">📄 Official Gazette PDF</div>
+      <div class="dsub">Click or drag .pdf</div>
+      <div class="dfn" id="pn"></div>
+    </div>
+    <div class="dz" id="xz">
+      <input type="file" id="xi" accept=".xlsx,.xls">
+      <span class="tick">✓</span>
+      <div class="dlbl">📊 BH-TL-INDIVIDUALS.xlsx</div>
+      <div class="dsub">Click or drag .xlsx</div>
+      <div class="dfn" id="xn"></div>
+    </div>
+  </div>
+
+  <button id="runBtn" disabled onclick="run()">
+    <span class="sp" id="sp"></span>
+    <span id="btxt">▶ Extract &amp; Update</span>
+  </button>
+
+  <div class="term" id="term"></div>
+
+  <div class="pcard" id="pc">
+    <div class="ph">
+      <span>Extracted Individuals <span class="bg" id="cnt"></span></span>
+      <span class="bb" id="src"></span>
+    </div>
+    <div class="pb" id="pb"></div>
+  </div>
+
+  <div class="ban" id="ban">
+    <span id="bi" style="font-size:18px"></span>
+    <div><div class="bt" id="btt"></div><div class="bd" id="bds"></div></div>
+  </div>
+
+  <div id="dlrow">
+    <button class="db" onclick="dl()">⬇ Download Updated XLSX</button>
+    <button class="rb" onclick="rst()">Process Another File</button>
+  </div>
+</div>
+
+<script>
+let PF=null,XF=null,WB=null,XN='';
+
+function setupDrop(zid,iid,type){
+  const z=document.getElementById(zid),inp=document.getElementById(iid);
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
+  z.addEventListener('dragleave',()=>z.classList.remove('over'));
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');e.dataTransfer.files[0]&&setF(e.dataTransfer.files[0],type)});
+  inp.addEventListener('change',()=>inp.files[0]&&setF(inp.files[0],type));
+}
+function setF(f,t){
+  if(t==='p'){PF=f;document.getElementById('pz').classList.add('ok');document.getElementById('pn').textContent=f.name}
+  else{XF=f;XN=f.name;document.getElementById('xz').classList.add('ok');document.getElementById('xn').textContent=f.name}
+  document.getElementById('runBtn').disabled=!(PF&&XF);
+}
+setupDrop('pz','pi','p');
+setupDrop('xz','xi','x');
+
+function ts(){return new Date().toTimeString().slice(0,8)}
+function lg(m,c){
+  const t=document.getElementById('term');t.style.display='block';
+  const d=document.createElement('div');d.className='ll';
+  d.innerHTML=`<span class="lt">[${ts()}]</span><span class="${c||'ci'}">${m}</span>`;
+  t.appendChild(d);t.scrollTop=t.scrollHeight;
+}
+function busy(m){
+  document.getElementById('sp').style.display='inline-block';
+  document.getElementById('btxt').textContent=m;
+  document.getElementById('runBtn').disabled=true;
+}
+function idle(){
+  document.getElementById('sp').style.display='none';
+  document.getElementById('btxt').textContent='▶ Extract & Update';
+}
+function showBan(ok,title,desc){
+  const b=document.getElementById('ban');
+  b.className='ban '+(ok?'bok':'ber');b.style.display='flex';
+  document.getElementById('bi').textContent=ok?'✅':'❌';
+  document.getElementById('btt').style.color=ok?'#00e5a0':'#ff4d6a';
+  document.getElementById('btt').textContent=title;
+  document.getElementById('bds').textContent=desc;
+}
+function b64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=()=>rej(new Error('read failed'));
+    r.readAsDataURL(file);
+  });
+}
+
+const PROMPT=`You are a sanctions data extraction specialist. Analyze this Bahrain Official Gazette PDF and extract ALL sanctioned individuals.
+
+Return a JSON array. Each object must have EXACTLY these keys (use "" if not found):
+NAME, AKA, FOREIGN_SCRIPT, SEX, DOB, POB, NATIONALITY, OTHER_INFO, ADD, ADD_COUNTRY, TITLE, CITIZENSHIP, REMARK
+
+NAME=Full English name | AKA=All aliases separated by semicolons | FOREIGN_SCRIPT=Arabic or non-Latin name
+SEX=Male/Female | DOB=Date of birth | POB=Place of birth | NATIONALITY=Nationality
+OTHER_INFO=Role, activities, passport/ID numbers, listing ref, date added, alias document details
+ADD=Full address | ADD_COUNTRY=Country | TITLE=Dr/Sheikh etc | CITIZENSHIP=if different from nationality
+REMARK=Gazette issue number, UN resolution references, additional remarks
+
+Return ONLY a valid JSON array. No markdown, no backticks, no text before or after. If none found return [].`;
+
+async function run(){
+  document.getElementById('term').innerHTML='';
+  document.getElementById('term').style.display='none';
+  document.getElementById('pc').style.display='none';
+  document.getElementById('ban').style.display='none';
+  document.getElementById('dlrow').style.display='none';
+  WB=null;
+
+  busy('Reading PDF...');
+  lg('Reading PDF file...','ci');
+
+  let pdfB64;
+  try{
+    pdfB64=await b64(PF);
+    lg(`PDF loaded: ${PF.name} (${(PF.size/1024).toFixed(1)} KB)`,'cs');
+  }catch(e){
+    lg('Failed to read PDF: '+e.message,'ce');
+    showBan(false,'File Error',e.message);
+    idle();return;
+  }
+
+  busy('Calling Claude AI...');
+  lg('Sending PDF to Claude AI...','cx');
+
+  let extracted;
+  try{
+    const response = await window.claude.complete({
+      model: 'claude-sonnet-4-5',
+      max_tokens: 4000,
+      messages:[{
+        role:'user',
+        content:[
+          {type:'document',source:{type:'base64',media_type:'application/pdf',data:pdfB64}},
+          {type:'text',text:PROMPT}
+        ]
+      }]
+    });
+
+    const raw = typeof response==='string' ? response : (response?.content?.[0]?.text || JSON.stringify(response));
+    lg('AI response received.','cs');
+
+    busy('Parsing...');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    extracted=JSON.parse(clean);
+    if(!Array.isArray(extracted)) throw new Error('Response is not an array');
+    if(!extracted.length){
+      lg('No individuals found in this PDF.','cw');
+      showBan(false,'No Individuals Found','PDF does not contain sanctioned individuals.');
+      idle();return;
+    }
+    lg(`Extracted ${extracted.length} individual(s).`,'cs');
+  }catch(e){
+    lg('Error: '+e.message,'ce');
+    showBan(false,'Extraction Error',e.message);
+    idle();return;
+  }
+
+  // Preview
+  document.getElementById('cnt').textContent=extracted.length+' record'+(extracted.length!==1?'s':'');
+  document.getElementById('src').textContent=PF.name;
+  let ph='';
+  extracted.forEach((ind,i)=>{
+    ph+=`<div class="${i<extracted.length-1?'ir':''}">
+      <div class="in"><span class="ix">#${i+1}</span>${ind.NAME||'—'}</div>
+      <div class="fg">
+        ${ind.FOREIGN_SCRIPT?`<div><div class="fk">Arabic</div><div class="fv far">${ind.FOREIGN_SCRIPT}</div></div>`:''}
+        ${ind.AKA?`<div><div class="fk">AKA</div><div class="fv fl">${ind.AKA}</div></div>`:''}
+        ${ind.DOB?`<div><div class="fk">DOB</div><div class="fv">${ind.DOB}</div></div>`:''}
+        ${ind.POB?`<div><div class="fk">POB</div><div class="fv">${ind.POB}</div></div>`:''}
+        ${ind.NATIONALITY?`<div><div class="fk">Nationality</div><div class="fv">${ind.NATIONALITY}</div></div>`:''}
+        ${ind.SEX?`<div><div class="fk">Gender</div><div class="fv">${ind.SEX}</div></div>`:''}
+        ${ind.ADD?`<div class="fc"><div class="fk">Address</div><div class="fv">${ind.ADD}${ind.ADD_COUNTRY?', '+ind.ADD_COUNTRY:''}</div></div>`:''}
+        ${ind.OTHER_INFO?`<div class="fc"><div class="fk">Other Info</div><div class="fv fl">${ind.OTHER_INFO}</div></div>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('pb').innerHTML=ph;
+  document.getElementById('pc').style.display='block';
+
+  // Update XLSX
+  busy('Updating Excel...');
+  lg('Reading existing XLSX...','ci');
+  try{
+    const buf=await XF.arrayBuffer();
+    const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
+    const sn=wb.SheetNames[0],ws=wb.Sheets[sn];
+    const sd=XLSX.utils.sheet_to_json(ws,{header:1});
+    lg(`Loaded: ${sd.length-1} existing records.`,'cs');
+
+    const hdrs=sd[0]?.length?sd[0]:['NAME','AKA','FOREIGN_SCRIPT','SEX','DOB','POB','NATIONALITY','OTHER_INFO','ADD','ADD_COUNTRY','TITLE','CITIZENSHIP','REMARK'];
+    const names=sd.slice(1).map(r=>(r[0]||'').toString().toLowerCase().trim());
+    let added=0,skipped=0;
+
+    for(const ind of extracted){
+      const k=(ind.NAME||'').toLowerCase().trim();
+      if(names.includes(k)){lg('Skipped duplicate: '+ind.NAME,'cw');skipped++;continue}
+      sd.push(hdrs.map(h=>ind[h]!==undefined?ind[h]:''));
+      names.push(k);
+      lg('Added: '+ind.NAME,'cs');
+      added++;
+    }
+
+    const nws=XLSX.utils.aoa_to_sheet(sd);
+    nws['!cols']=[{wch:49},{wch:40},{wch:15},{wch:8},{wch:14},{wch:12},{wch:12},{wch:33},{wch:18},{wch:14},{wch:8},{wch:10},{wch:14}];
+    wb.Sheets[sn]=nws;
+    WB=wb;
+
+    lg(`Done — ${added} added, ${skipped} skipped.`,'cx');
+    showBan(true,'Updated Successfully',`${added} individual(s) added.${skipped?' '+skipped+' duplicate(s) skipped.':''}`);
+    document.getElementById('dlrow').style.display='flex';
+  }catch(e){
+    lg('XLSX error: '+e.message,'ce');
+    showBan(false,'XLSX Error',e.message);
+  }
+  idle();
+}
+
+function dl(){
+  if(!WB)return;
+  XLSX.writeFile(WB,XN.replace(/\.xlsx?$/i,'')+'-UPDATED.xlsx');
+  lg('File downloaded!','cs');
+}
+
+function rst(){
+  PF=null;XF=null;WB=null;XN='';
+  ['pz','xz'].forEach(id=>document.getElementById(id).classList.remove('ok','over'));
+  document.getElementById('pn').textContent='';
+  document.getElementById('xn').textContent='';
+  document.getElementById('pi').value='';
+  document.getElementById('xi').value='';
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('term').innerHTML='';
+  document.getElementById('term').style.display='none';
+  document.getElementById('pc').style.display='none';
+  document.getElementById('ban').style.display='none';
+  document.getElementById('dlrow').style.display='none';
+  idle();
+}
+</script>
